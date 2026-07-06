@@ -1,0 +1,311 @@
+
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طلبات المتجر - FashionHub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .orders-page { padding-top:120px;padding-bottom:40px }
+        .orders-header { display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;flex-wrap:wrap;gap:16px }
+        .order-card { margin-bottom:20px;border-radius:var(--radius-lg);overflow:hidden;background:var(--card);border:1px solid var(--border);transition:var(--transition) }
+        .order-card:hover { border-color:var(--border-hover);transform:translateY(-2px);box-shadow:var(--shadow-card) }
+        .order-header { padding:20px 24px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;border-bottom:1px solid var(--border) }
+        .order-id { font-weight:700;font-size:1.1rem }
+        .order-status { display:inline-flex }
+        .order-meta { color:var(--text-muted);font-size:0.85rem;margin-top:4px }
+        .order-total { text-align:left }
+        body[dir="ltr"] .order-total { text-align:right }
+        .order-total-value { font-size:1.3rem;font-weight:700;color:var(--primary-light) }
+        .order-body { padding:20px 24px }
+        .customer-info { 
+            background:rgba(255,255,255,0.02);border-radius:var(--radius-md);padding:16px;margin-bottom:16px
+        }
+        .customer-info-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;font-size:0.9rem;color:var(--text-secondary) }
+        .order-items { display:flex;flex-direction:column;gap:10px }
+        .order-item { 
+            display:flex;gap:12px;align-items:center;padding:12px;
+            background:rgba(255,255,255,0.02);border-radius:var(--radius-md);transition:var(--transition)
+        }
+        .order-item:hover { background:rgba(255,255,255,0.04) }
+        .order-item-img { 
+            width:56px;height:56px;border-radius:var(--radius-sm);
+            background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(236,72,153,0.15));
+            display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;overflow:hidden
+        }
+        .order-item-img img { width:100%;height:100%;object-fit:cover }
+        .order-item-info { flex:1 }
+        .order-item-name { font-weight:600 }
+        .order-item-qty { font-size:0.8rem;color:var(--text-muted) }
+        .order-item-price { font-weight:700 }
+        .order-footer { 
+            padding:16px 24px;border-top:1px solid var(--border);
+            display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px
+        }
+        .order-footer-tags { display:flex;gap:12px;flex-wrap:wrap }
+        .order-actions { display:flex;gap:8px;flex-wrap:wrap }
+        .status-update-btn { padding:8px 16px;border-radius:var(--radius-md);border:none;cursor:pointer;font-family:inherit;font-size:0.85rem;font-weight:600;transition:var(--transition) }
+        .status-update-btn:hover { transform:translateY(-1px) }
+        .btn-process { background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white }
+        .btn-ship { background:linear-gradient(135deg,var(--accent),#0891b2);color:white }
+        .btn-deliver { background:linear-gradient(135deg,var(--success),#059669);color:white }
+        .btn-cancel { background:rgba(239,68,68,0.15);color:var(--danger) }
+        .btn-cancel:hover { background:var(--danger);color:white }
+        .filter-bar { 
+            display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;
+            padding:16px;background:var(--card);border-radius:var(--radius-lg);border:1px solid var(--border)
+        }
+        .filter-btn { 
+            padding:8px 16px;border-radius:var(--radius-md);border:1px solid var(--border);
+            background:transparent;color:var(--text-secondary);cursor:pointer;transition:var(--transition);
+            font-family:inherit;font-size:0.9rem
+        }
+        .filter-btn:hover { border-color:var(--primary);color:var(--text) }
+        .filter-btn.active { 
+            background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(236,72,153,0.1));
+            border-color:var(--primary);color:var(--primary-light);font-weight:600
+        }
+        .stats-bar { 
+            display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px
+        }
+        .stat-mini { 
+            background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);
+            padding:16px;text-align:center
+        }
+        .stat-mini-value { font-size:1.5rem;font-weight:700;color:var(--primary-light) }
+        .stat-mini-label { font-size:0.8rem;color:var(--text-secondary);margin-top:4px }
+        @media (max-width:768px) { .stats-bar { grid-template-columns:repeat(2,1fr) } }
+    </style>
+</head>
+<body>
+    <div class="bg-mesh"></div>
+    <nav class="navbar" id="navbar"></nav>
+
+    <div class="page-content">
+        <section class="orders-page">
+            <div class="container">
+                <div class="orders-header">
+                    <div>
+                        <h1 style="font-size:2rem;margin-bottom:4px">📋 طلبات المتجر</h1>
+                        <p style="color:var(--text-muted);font-size:0.9rem" id="ordersSubtitle">إدارة طلبات عملائك</p>
+                    </div>
+                    <a href="owner.html" class="btn btn-outline btn-sm">← رجوع للوحة التحكم</a>
+                </div>
+
+                <div class="stats-bar" id="statsBar">
+                    <div class="stat-mini">
+                        <div class="stat-mini-value" id="statTotal">0</div>
+                        <div class="stat-mini-label">إجمالي الطلبات</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-value" id="statPending" style="color:var(--warning)">0</div>
+                        <div class="stat-mini-label">قيد الانتظار</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-value" id="statRevenue" style="color:var(--success)">$0</div>
+                        <div class="stat-mini-label">إجمالي المبيعات</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-value" id="statToday" style="color:var(--accent)">0</div>
+                        <div class="stat-mini-label">طلبات اليوم</div>
+                    </div>
+                </div>
+
+                <div class="filter-bar" id="filterBar">
+                    <button class="filter-btn active" onclick="filterOrders('all')">الكل</button>
+                    <button class="filter-btn" onclick="filterOrders('pending')">⏳ قيد الانتظار</button>
+                    <button class="filter-btn" onclick="filterOrders('processing')">⚙️ قيد المعالجة</button>
+                    <button class="filter-btn" onclick="filterOrders('shipped')">🚚 تم الشحن</button>
+                    <button class="filter-btn" onclick="filterOrders('delivered')">✅ تم التسليم</button>
+                    <button class="filter-btn" onclick="filterOrders('cancelled')">❌ ملغي</button>
+                </div>
+
+                <div id="ordersContainer"></div>
+                <div id="emptyStoreOrders" class="empty-state" style="display:none;padding:80px 20px">
+                    <div style="font-size:4rem;margin-bottom:16px;opacity:0.3">📋</div>
+                    <div style="font-size:1.3rem;color:var(--text-secondary);margin-bottom:8px">لا توجد طلبات</div>
+                    <p style="color:var(--text-muted)">لم يتلقَ متجرك أي طلبات بعد</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/core.js"></script>
+    <script>
+        let currentFilter = 'all';
+        let allOrders = [];
+        let storeId = null;
+
+        const statusConfig = {
+            pending: { color: 'badge-warning', label: 'قيد الانتظار', icon: '⏳', next: 'processing', btnClass: 'btn-process', btnText: 'بدء المعالجة' },
+            processing: { color: 'badge-info', label: 'قيد المعالجة', icon: '⚙️', next: 'shipped', btnClass: 'btn-ship', btnText: 'تم الشحن' },
+            shipped: { color: 'badge-primary', label: 'تم الشحن', icon: '🚚', next: 'delivered', btnClass: 'btn-deliver', btnText: 'تم التسليم' },
+            delivered: { color: 'badge-success', label: 'تم التسليم', icon: '✅', next: null, btnClass: '', btnText: '' },
+            cancelled: { color: 'badge-danger', label: 'ملغي', icon: '❌', next: null, btnClass: '', btnText: '' }
+        };
+
+        const paymentLabels = { cod: 'الدفع عند الاستلام', credit_card: 'بطاقة ائتمان', paypal: 'PayPal', bank: 'تحويل بنكي' };
+        const shippingLabels = { standard: 'عادي', express: 'سريع', pickup: 'استلام' };
+
+        async function loadStoreOrders() {
+            await AuthService.init();
+            const user = AuthService.getCurrentUser();
+            if (!user || user.role !== 'store_owner') {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const stores = await StoreService.getByOwner(user.id);
+            if (stores.length === 0) {
+                window.location.href = 'owner.html';
+                return;
+            }
+
+            storeId = stores[0].id;
+            const all = await OrderService.getAll();
+            allOrders = all.filter(o => o.store_id === storeId);
+            
+            updateStats();
+            renderOrders();
+            Navigation.renderNavbar();
+        }
+
+        function updateStats() {
+            const total = allOrders.length;
+            const pending = allOrders.filter(o => o.status === 'pending').length;
+            const revenue = allOrders.filter(o => o.status !== 'cancelled').reduce((sum, o) => sum + (parseFloat(o.total) || 0), 0);
+            const today = allOrders.filter(o => {
+                const orderDate = new Date(o.created_at);
+                const now = new Date();
+                return orderDate.toDateString() === now.toDateString();
+            }).length;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statPending').textContent = pending;
+            document.getElementById('statRevenue').textContent = UI.formatPrice(revenue);
+            document.getElementById('statToday').textContent = today;
+            document.getElementById('ordersSubtitle').textContent = `لديك ${total} ${total === 1 ? 'طلب' : 'طلبات'} إجمالياً`;
+        }
+
+        function filterOrders(status) {
+            currentFilter = status;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderOrders();
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('ordersContainer');
+            const emptyState = document.getElementById('emptyStoreOrders');
+
+            let orders = allOrders;
+            if (currentFilter !== 'all') {
+                orders = orders.filter(o => o.status === currentFilter);
+            }
+
+            orders.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+            if (orders.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+
+            container.innerHTML = orders.map((order, index) => {
+                const status = statusConfig[order.status] || statusConfig.pending;
+                const canCancel = ['pending', 'processing'].includes(order.status);
+                const canUpdate = status.next !== null;
+
+                return `
+                <div class="order-card animate-fade-in delay-${(index % 4) + 1}">
+                    <div class="order-header">
+                        <div>
+                            <div style="display:flex;gap:12px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
+                                <span class="order-id">${order.id}</span>
+                                <span class="badge ${status.color} order-status">${status.icon} ${status.label}</span>
+                            </div>
+                            <div class="order-meta">📅 ${UI.formatDate(order.created_at)} | 👤 ${order.customer_name || 'غير معروف'}</div>
+                        </div>
+                        <div class="order-total">
+                            <div class="order-total-value">${UI.formatPrice(order.total)}</div>
+                        </div>
+                    </div>
+
+                    <div class="order-body">
+                        <div class="customer-info">
+                            <div class="customer-info-grid">
+                                <div>👤 <strong>العميل:</strong> ${order.customer_name || 'غير معروف'}</div>
+                                <div>📞 <strong>الهاتف:</strong> ${order.customer_phone || 'غير متوفر'}</div>
+                                <div>📍 <strong>العنوان:</strong> ${order.customer_address || 'غير متوفر'}</div>
+                                ${order.notes ? `<div>📝 <strong>ملاحظات:</strong> ${order.notes}</div>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="order-items">
+                            ${(order.items || []).map(item => `
+                                <div class="order-item">
+                                    <div class="order-item-img">
+                                        ${item.image ? `<img src="${item.image}" alt="${item.name}">` : '👕'}
+                                    </div>
+                                    <div class="order-item-info">
+                                        <div class="order-item-name">${item.name}</div>
+                                        <div class="order-item-qty">الكمية: ${item.quantity}</div>
+                                    </div>
+                                    <div class="order-item-price">${UI.formatPrice(item.price * item.quantity)}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="order-footer">
+                        <div class="order-footer-tags">
+                            <span class="badge badge-info">🚚 ${shippingLabels[order.shipping_method] || order.shipping_method}</span>
+                            <span class="badge badge-primary">💳 ${paymentLabels[order.payment_method] || order.payment_method}</span>
+                            ${order.payment_status === 'paid' ? '<span class="badge badge-success">✅ مدفوع</span>' : '<span class="badge badge-warning">⏳ غير مدفوع</span>'}
+                        </div>
+                        <div class="order-actions">
+                            ${canUpdate ? `<button class="status-update-btn ${status.btnClass}" onclick="updateStatus('${order.id}', '${status.next}')">${status.btnText}</button>` : ''}
+                            ${canCancel ? `<button class="status-update-btn btn-cancel" onclick="updateStatus('${order.id}', 'cancelled')">إلغاء</button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        async function updateStatus(orderId, status) {
+            try {
+                await OrderService.updateStatus(orderId, status);
+                
+                // Create notification for customer
+                const order = allOrders.find(o => o.id === orderId);
+                if (order) {
+                    const statusLabels = {
+                        processing: 'قيد المعالجة',
+                        shipped: 'تم الشحن',
+                        delivered: 'تم التسليم',
+                        cancelled: 'ملغي'
+                    };
+                    
+                    await NotificationService.create({
+                        user_id: order.customer_id,
+                        type: 'order_update',
+                        title: 'تحديث الطلب',
+                        message: `تم تحديث حالة طلبك ${orderId} إلى: ${statusLabels[status] || status}`,
+                        order_id: orderId
+                    });
+                }
+                
+                UI.toast('تم تحديث حالة الطلب بنجاح', 'success');
+                loadStoreOrders();
+            } catch (e) {
+                UI.toast('حدث خطأ', 'error');
+            }
+        }
+
+        loadStoreOrders();
+    </script>
+</body>
+</html>

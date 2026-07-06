@@ -1,0 +1,398 @@
+
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="تسجيل الدخول إلى FashionHub - منصة المتاجر الإلكترونية">
+    <title>تسجيل الدخول - FashionHub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        .auth-page { min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative }
+        .auth-bg { position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 30% 50%,rgba(99,102,241,0.1) 0%,transparent 50%),radial-gradient(ellipse at 70% 30%,rgba(236,72,153,0.08) 0%,transparent 50%),var(--darker) }
+        .auth-card { width:100%;max-width:440px;position:relative }
+        .auth-logo { text-align:center;margin-bottom:32px }
+        .auth-tabs { display:flex;margin-bottom:24px;border-bottom:1px solid var(--border);position:relative }
+        .auth-tab { flex:1;padding:14px;text-align:center;cursor:pointer;color:var(--text-secondary);border-bottom:2px solid transparent;transition:var(--transition);font-weight:600;font-size:1rem }
+        .auth-tab.active { color:var(--primary);border-bottom-color:var(--primary) }
+        .auth-tab:hover:not(.active) { color:var(--text) }
+        .role-selector { display:flex;gap:12px;margin-bottom:20px }
+        .role-option { flex:1;padding:20px 16px;border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;text-align:center;transition:var(--transition);background:transparent }
+        .role-option:hover { border-color:var(--primary);transform:translateY(-2px) }
+        .role-option.selected { border-color:var(--primary);background:linear-gradient(135deg,rgba(99,102,241,0.1),rgba(236,72,153,0.05)) }
+        .role-option .icon { font-size:2.5rem;margin-bottom:12px }
+        .role-option .title { font-weight:700;font-size:1rem;margin-bottom:4px }
+        .role-option .desc { font-size:0.8rem;color:var(--text-muted) }
+        .auth-footer { text-align:center;margin-top:24px;padding-top:24px;border-top:1px solid var(--border);color:var(--text-muted);font-size:0.9rem }
+        .auth-footer a { color:var(--primary-light);text-decoration:none }
+        .auth-footer a:hover { text-decoration:underline }
+        .password-strength { height:4px;border-radius:100px;margin-top:8px;overflow:hidden;background:rgba(255,255,255,0.05);display:none }
+        .password-strength-fill { height:100%;border-radius:100px;transition:all 0.3s;width:0 }
+        .error-message { 
+            color:var(--danger);font-size:0.9rem;margin-bottom:16px;padding:12px 16px;
+            background:rgba(239,68,68,0.1);border-radius:var(--radius-md);border-right:3px solid var(--danger);
+            display:none;align-items:center;gap:8px
+        }
+        body[dir="ltr"] .error-message { border-right:none;border-left:3px solid var(--danger) }
+        .success-message {
+            color:var(--success);font-size:0.9rem;margin-bottom:16px;padding:12px 16px;
+            background:rgba(16,185,129,0.1);border-radius:var(--radius-md);border-right:3px solid var(--success);
+            display:none;align-items:center;gap:8px
+        }
+        body[dir="ltr"] .success-message { border-right:none;border-left:3px solid var(--success) }
+        .input-group { position:relative }
+        .input-icon { position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none }
+        body[dir="ltr"] .input-icon { right:auto;left:16px }
+        .input-group .form-input { padding-right:48px }
+        body[dir="ltr"] .input-group .form-input { padding-right:20px;padding-left:48px }
+        .toggle-password { 
+            position:absolute;left:16px;top:50%;transform:translateY(-50%);
+            background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.1rem
+        }
+        body[dir="ltr"] .toggle-password { left:auto;right:16px }
+        .remember-forgot { display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-size:0.9rem }
+        .checkbox-label { display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text-secondary) }
+        .checkbox-label input { width:18px;height:18px;accent-color:var(--primary) }
+        .forgot-link { color:var(--primary-light);text-decoration:none;font-size:0.9rem }
+        .forgot-link:hover { text-decoration:underline }
+        .divider { display:flex;align-items:center;gap:16px;margin:24px 0;color:var(--text-muted);font-size:0.85rem }
+        .divider::before,.divider::after { content:'';flex:1;height:1px;background:var(--border) }
+        .social-login { display:flex;gap:12px;justify-content:center }
+        .social-btn { 
+            width:48px;height:48px;border-radius:50%;border:1px solid var(--border);
+            background:transparent;color:var(--text-secondary);cursor:pointer;
+            display:flex;align-items:center;justify-content:center;font-size:1.3rem;
+            transition:var(--transition)
+        }
+        .social-btn:hover { border-color:var(--primary);color:var(--primary);transform:translateY(-2px) }
+    </style>
+</head>
+<body>
+    <div class="auth-bg"></div>
+    <div class="auth-page">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <a href="index.html" class="logo-text" style="font-size:2.5rem">Fashion<span>Hub</span></a>
+                <p style="color:var(--text-secondary);margin-top:8px;font-size:1rem">منصة المتاجر الإلكترونية المتكاملة</p>
+            </div>
+
+            <div class="glass-strong auth-card" style="padding:32px">
+                <div class="auth-tabs">
+                    <div class="auth-tab active" onclick="switchTab('login')" id="loginTab">تسجيل الدخول</div>
+                    <div class="auth-tab" onclick="switchTab('register')" id="registerTab">إنشاء حساب</div>
+                </div>
+
+                <!-- Login Form -->
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">البريد الإلكتروني</label>
+                        <div class="input-group">
+                            <span class="input-icon">📧</span>
+                            <input type="email" id="loginEmail" class="form-input" placeholder="example@domain.com" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">كلمة المرور</label>
+                        <div class="input-group">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" required minlength="6">
+                            <button type="button" class="toggle-password" onclick="togglePassword('loginPassword',this)">👁️</button>
+                        </div>
+                    </div>
+                    <div class="remember-forgot">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="rememberMe" checked>
+                            <span>تذكرني</span>
+                        </label>
+                        <a href="#" class="forgot-link" onclick="showForgotPassword()">نسيت كلمة المرور؟</a>
+                    </div>
+                    <div id="loginError" class="error-message"></div>
+                    <div id="loginSuccess" class="success-message"></div>
+                    <button type="submit" class="btn btn-primary w-full" id="loginBtn">
+                        🔐 تسجيل الدخول
+                    </button>
+                </form>
+
+                <!-- Register Form -->
+                <form id="registerForm" onsubmit="handleRegister(event)" style="display:none">
+                    <div class="form-group">
+                        <label class="form-label">البريد الإلكتروني *</label>
+                        <div class="input-group">
+                            <span class="input-icon">📧</span>
+                            <input type="email" id="regEmail" class="form-input" placeholder="example@domain.com" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الاسم الكامل (اختياري)</label>
+                        <div class="input-group">
+                            <span class="input-icon">👤</span>
+                            <input type="text" id="regName" class="form-input" placeholder="محمد أحمد">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">كلمة المرور *</label>
+                        <div class="input-group">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="regPassword" class="form-input" placeholder="••••••••" required minlength="6" oninput="checkPasswordStrength()">
+                            <button type="button" class="toggle-password" onclick="togglePassword('regPassword',this)">👁️</button>
+                        </div>
+                        <div class="password-strength" id="passwordStrength">
+                            <div class="password-strength-fill" id="passwordStrengthFill"></div>
+                        </div>
+                        <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px" id="passwordHint">6 أحرف على الأقل</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">تأكيد كلمة المرور *</label>
+                        <div class="input-group">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="regConfirmPassword" class="form-input" placeholder="••••••••" required minlength="6">
+                            <button type="button" class="toggle-password" onclick="togglePassword('regConfirmPassword',this)">👁️</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">نوع الحساب</label>
+                        <div class="role-selector">
+                            <div class="role-option selected" data-role="customer" onclick="selectRole(this)">
+                                <div class="icon">🛒</div>
+                                <div class="title">عميل</div>
+                                <div class="desc">تسوق من المتاجر</div>
+                            </div>
+                            <div class="role-option" data-role="store_owner" onclick="selectRole(this)">
+                                <div class="icon">🏪</div>
+                                <div class="title">مالك متجر</div>
+                                <div class="desc">أنشئ متجرك</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="regError" class="error-message"></div>
+                    <div id="regSuccess" class="success-message"></div>
+                    <button type="submit" class="btn btn-primary w-full" id="regBtn">
+                        ✨ إنشاء حساب
+                    </button>
+                </form>
+
+                <div class="divider">أو</div>
+                <div class="social-login">
+                    <button class="social-btn" title="Google">🔍</button>
+                    <button class="social-btn" title="Facebook">📘</button>
+                    <button class="social-btn" title="Apple">🍎</button>
+                </div>
+            </div>
+
+            <div class="auth-footer">
+                <p>بالتسجيل، أنت توافق على <a href="#">الشروط والأحكام</a> و <a href="#">سياسة الخصوصية</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/core.js"></script>
+    <script>
+    let selectedRole = 'customer';
+    
+    // Check URL params
+    const urlParams = new URLSearchParams(window.location.search);
+    const roleParam = urlParams.get('role');
+    const tabParam = urlParams.get('tab');
+    
+    if (roleParam) {
+        document.querySelectorAll('.role-option').forEach(opt => {
+            opt.classList.toggle('selected', opt.dataset.role === roleParam);
+        });
+        selectedRole = roleParam;
+    }
+    
+    if (tabParam === 'register') {
+        switchTab('register');
+    }
+
+    function switchTab(tab) {
+        const loginTab = document.getElementById('loginTab');
+        const registerTab = document.getElementById('registerTab');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        
+        if (tab === 'login') {
+            loginTab.classList.add('active');
+            registerTab.classList.remove('active');
+            loginForm.style.display = 'block';
+            registerForm.style.display = 'none';
+        } else {
+            loginTab.classList.remove('active');
+            registerTab.classList.add('active');
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'block';
+        }
+        
+        // Clear errors
+        document.getElementById('loginError').style.display = 'none';
+        document.getElementById('regError').style.display = 'none';
+    }
+
+    function selectRole(el) {
+        document.querySelectorAll('.role-option').forEach(opt => opt.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedRole = el.dataset.role;
+    }
+
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (input.type === 'password') {
+            input.type = 'text';
+            btn.textContent = '🙈';
+        } else {
+            input.type = 'password';
+            btn.textContent = '👁️';
+        }
+    }
+
+    function checkPasswordStrength() {
+        const password = document.getElementById('regPassword').value;
+        const strengthBar = document.getElementById('passwordStrength');
+        const strengthFill = document.getElementById('passwordStrengthFill');
+        const hint = document.getElementById('passwordHint');
+        
+        if (password.length === 0) {
+            strengthBar.style.display = 'none';
+            return;
+        }
+        
+        strengthBar.style.display = 'block';
+        
+        let strength = 0;
+        if (password.length >= 6) strength++;
+        if (password.length >= 10) strength++;
+        if (/[A-Z]/.test(password)) strength++;
+        if (/[0-9]/.test(password)) strength++;
+        if (/[^A-Za-z0-9]/.test(password)) strength++;
+        
+        const colors = ['var(--danger)', 'var(--warning)', 'var(--warning)', 'var(--success)', 'var(--success)'];
+        const widths = ['20%', '40%', '60%', '80%', '100%'];
+        const texts = ['ضعيفة جداً', 'ضعيفة', 'متوسطة', 'قوية', 'قوية جداً'];
+        
+        const idx = Math.min(strength - 1, 4);
+        strengthFill.style.width = widths[idx];
+        strengthFill.style.background = colors[idx];
+        hint.textContent = texts[idx];
+        hint.style.color = colors[idx];
+    }
+
+    function showError(elementId, message) {
+        const el = document.getElementById(elementId);
+        el.textContent = '⚠️ ' + message;
+        el.style.display = 'flex';
+    }
+
+    function showSuccess(elementId, message) {
+        const el = document.getElementById(elementId);
+        el.textContent = '✅ ' + message;
+        el.style.display = 'flex';
+    }
+
+    function hideMessages() {
+        document.getElementById('loginError').style.display = 'none';
+        document.getElementById('loginSuccess').style.display = 'none';
+        document.getElementById('regError').style.display = 'none';
+        document.getElementById('regSuccess').style.display = 'none';
+    }
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        hideMessages();
+        const btn = document.getElementById('loginBtn');
+
+        UI.loading(btn, true);
+        try {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                showError('loginError', 'الرجاء ملء جميع الحقول');
+                return;
+            }
+            
+            await AuthService.login(email, password);
+            showSuccess('loginSuccess', 'تم تسجيل الدخول بنجاح!');
+            
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1000);
+        } catch (err) {
+            showError('loginError', err.message);
+        } finally {
+            UI.loading(btn, false);
+        }
+    }
+
+    async function handleRegister(e) {
+        e.preventDefault();
+        hideMessages();
+        const btn = document.getElementById('regBtn');
+
+        const email = document.getElementById('regEmail').value.trim();
+        const name = document.getElementById('regName').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+        // Validation
+        if (!email || !password || !confirmPassword) {
+            showError('regError', 'الرجاء ملء جميع الحقول المطلوبة');
+            return;
+        }
+        
+        if (password.length < 6) {
+            showError('regError', 'كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+            return;
+        }
+        
+        if (password !== confirmPassword) {
+            showError('regError', 'كلمات المرور غير متطابقة');
+            return;
+        }
+
+        UI.loading(btn, true);
+        try {
+            await AuthService.register(email, password, name, selectedRole);
+            showSuccess('regSuccess', 'تم إنشاء الحساب بنجاح!');
+            
+            setTimeout(() => {
+                window.location.href = selectedRole === 'store_owner' ? 'owner.html' : 'index.html';
+            }, 1500);
+        } catch (err) {
+            showError('regError', err.message);
+        } finally {
+            UI.loading(btn, false);
+        }
+    }
+
+    function showForgotPassword() {
+        UI.modal('🔐 استعادة كلمة المرور', `
+            <form onsubmit="handleForgotPassword(event)">
+                <p style="color:var(--text-secondary);margin-bottom:20px;font-size:0.95rem">
+                    أدخل بريدك الإلكتروني وسنرسل لك رابطاً لإعادة تعيين كلمة المرور.
+                </p>
+                <div class="form-group">
+                    <label class="form-label">البريد الإلكتروني</label>
+                    <input type="email" id="forgotEmail" class="form-input" placeholder="example@domain.com" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-full" style="margin-top:8px">إرسال الرابط</button>
+            </form>
+        `);
+    }
+
+    function handleForgotPassword(e) {
+        e.preventDefault();
+        const email = document.getElementById('forgotEmail').value;
+        UI.toast('تم إرسال رابط استعادة كلمة المرور إلى ' + email, 'success');
+        document.querySelector('.modal-overlay')?.remove();
+    }
+
+    // Check session
+    (async function() {
+        await AuthService.init();
+        if (AuthService.isLoggedIn()) {
+            window.location.href = 'index.html';
+        }
+    })();
+</script>
+</body>
+</html>

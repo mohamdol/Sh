@@ -1,0 +1,289 @@
+
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طلباتي - FashionHub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .orders-page { padding-top:120px;padding-bottom:40px }
+        .orders-header { display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;flex-wrap:wrap;gap:16px }
+        .order-card { 
+            margin-bottom:20px;border-radius:var(--radius-lg);overflow:hidden;
+            background:var(--card);border:1px solid var(--border);transition:var(--transition)
+        }
+        .order-card:hover { border-color:var(--border-hover);transform:translateY(-2px);box-shadow:var(--shadow-card) }
+        .order-header { 
+            padding:20px 24px;display:flex;justify-content:space-between;
+            align-items:flex-start;flex-wrap:wrap;gap:16px;border-bottom:1px solid var(--border)
+        }
+        .order-id { font-weight:700;font-size:1.1rem }
+        .order-status { display:inline-flex }
+        .order-meta { color:var(--text-muted);font-size:0.85rem;margin-top:4px }
+        .order-total { text-align:left }
+        body[dir="ltr"] .order-total { text-align:right }
+        .order-total-value { font-size:1.3rem;font-weight:700;color:var(--primary-light) }
+        .order-total-label { font-size:0.8rem;color:var(--text-muted) }
+        .order-body { padding:20px 24px }
+        .order-items { display:flex;flex-direction:column;gap:10px }
+        .order-item { 
+            display:flex;gap:12px;align-items:center;padding:12px;
+            background:rgba(255,255,255,0.02);border-radius:var(--radius-md);transition:var(--transition)
+        }
+        .order-item:hover { background:rgba(255,255,255,0.04) }
+        .order-item-img { 
+            width:56px;height:56px;border-radius:var(--radius-sm);
+            background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(236,72,153,0.15));
+            display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;overflow:hidden
+        }
+        .order-item-img img { width:100%;height:100%;object-fit:cover }
+        .order-item-info { flex:1 }
+        .order-item-name { font-weight:600;font-size:0.95rem }
+        .order-item-qty { font-size:0.8rem;color:var(--text-muted) }
+        .order-item-price { font-weight:700 }
+        .order-footer { 
+            padding:16px 24px;border-top:1px solid var(--border);
+            display:flex;gap:16px;flex-wrap:wrap;align-items:center
+        }
+        .order-footer-info { display:flex;gap:16px;flex-wrap:wrap;color:var(--text-muted);font-size:0.85rem;flex:1 }
+        .order-actions { display:flex;gap:8px }
+        .status-timeline { 
+            display:flex;gap:8px;margin-top:12px;padding-top:12px;
+            border-top:1px solid var(--border)
+        }
+        .timeline-step { 
+            flex:1;text-align:center;padding:8px 4px;border-radius:var(--radius-sm);
+            font-size:0.75rem;transition:var(--transition)
+        }
+        .timeline-step.active { background:rgba(99,102,241,0.1);color:var(--primary-light);font-weight:600 }
+        .timeline-step.completed { background:rgba(16,185,129,0.1);color:var(--success) }
+        .timeline-step.pending { color:var(--text-muted) }
+        .filter-bar { 
+            display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;
+            padding:16px;background:var(--card);border-radius:var(--radius-lg);border:1px solid var(--border)
+        }
+        .filter-btn { 
+            padding:8px 16px;border-radius:var(--radius-md);border:1px solid var(--border);
+            background:transparent;color:var(--text-secondary);cursor:pointer;transition:var(--transition);
+            font-family:inherit;font-size:0.9rem
+        }
+        .filter-btn:hover { border-color:var(--primary);color:var(--text) }
+        .filter-btn.active { 
+            background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(236,72,153,0.1));
+            border-color:var(--primary);color:var(--primary-light);font-weight:600
+        }
+        .empty-orders { padding:80px 20px }
+    </style>
+</head>
+<body>
+    <div class="bg-mesh"></div>
+    <nav class="navbar" id="navbar"></nav>
+
+    <div class="page-content">
+        <section class="orders-page">
+            <div class="container">
+                <div class="orders-header">
+                    <div>
+                        <h1 style="font-size:2rem;margin-bottom:4px">📦 طلباتي</h1>
+                        <p style="color:var(--text-muted);font-size:0.9rem" id="ordersSubtitle">تتبع طلباتك بسهولة</p>
+                    </div>
+                    <a href="index.html" class="btn btn-outline btn-sm">← تصفح المتاجر</a>
+                </div>
+
+                <div class="filter-bar" id="filterBar">
+                    <button class="filter-btn active" onclick="filterOrders('all')">الكل</button>
+                    <button class="filter-btn" onclick="filterOrders('pending')">⏳ قيد الانتظار</button>
+                    <button class="filter-btn" onclick="filterOrders('processing')">⚙️ قيد المعالجة</button>
+                    <button class="filter-btn" onclick="filterOrders('shipped')">🚚 تم الشحن</button>
+                    <button class="filter-btn" onclick="filterOrders('delivered')">✅ تم التسليم</button>
+                    <button class="filter-btn" onclick="filterOrders('cancelled')">❌ ملغي</button>
+                </div>
+
+                <div id="ordersList"></div>
+                <div id="emptyOrders" class="empty-orders text-center" style="display:none">
+                    <div style="font-size:4rem;margin-bottom:16px;opacity:0.3">📦</div>
+                    <div style="font-size:1.3rem;color:var(--text-secondary);margin-bottom:8px">لا توجد طلبات</div>
+                    <p style="color:var(--text-muted);margin-bottom:24px">لم تقم بإجراء أي طلبات بعد</p>
+                    <a href="index.html" class="btn btn-primary">تصفح المتاجر</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/core.js"></script>
+    <script>
+        let currentFilter = 'all';
+        let allOrders = [];
+
+        const statusConfig = {
+            pending: { color: 'badge-warning', label: 'قيد الانتظار', icon: '⏳' },
+            processing: { color: 'badge-info', label: 'قيد المعالجة', icon: '⚙️' },
+            shipped: { color: 'badge-primary', label: 'تم الشحن', icon: '🚚' },
+            delivered: { color: 'badge-success', label: 'تم التسليم', icon: '✅' },
+            cancelled: { color: 'badge-danger', label: 'ملغي', icon: '❌' }
+        };
+
+        const paymentLabels = {
+            cod: 'الدفع عند الاستلام',
+            credit_card: 'بطاقة ائتمان',
+            paypal: 'PayPal',
+            bank: 'تحويل بنكي'
+        };
+
+        const shippingLabels = {
+            standard: 'شحن عادي',
+            express: 'شحن سريع',
+            pickup: 'استلام من المتجر'
+        };
+
+        async function loadOrders() {
+            await AuthService.init();
+            const user = AuthService.getCurrentUser();
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                const all = await OrderService.getAll();
+                allOrders = all.filter(o => o.customer_id === user.id);
+                renderOrders();
+            } catch (e) {
+                console.error('Error loading orders:', e);
+                UI.toast('حدث خطأ في تحميل الطلبات', 'error');
+            }
+        }
+
+        function filterOrders(status) {
+            currentFilter = status;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderOrders();
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('ordersList');
+            const emptyState = document.getElementById('emptyOrders');
+            const subtitle = document.getElementById('ordersSubtitle');
+
+            let orders = allOrders;
+            if (currentFilter !== 'all') {
+                orders = orders.filter(o => o.status === currentFilter);
+            }
+
+            orders.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+            if (orders.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                subtitle.textContent = currentFilter === 'all' ? 'لم تقم بإجراء أي طلبات بعد' : 'لا توجد طلبات بهذه الحالة';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            subtitle.textContent = `لديك ${orders.length} ${orders.length === 1 ? 'طلب' : 'طلبات'}`;
+
+            container.innerHTML = orders.map((order, index) => {
+                const status = statusConfig[order.status] || statusConfig.pending;
+                const store = DB.getStoreById(order.store_id);
+                
+                // Timeline
+                const steps = ['pending', 'processing', 'shipped', 'delivered'];
+                const currentStep = steps.indexOf(order.status);
+                const isCancelled = order.status === 'cancelled';
+                
+                let timelineHtml = '';
+                if (!isCancelled) {
+                    timelineHtml = `<div class="status-timeline">` + 
+                        steps.map((step, i) => {
+                            let cls = 'pending';
+                            if (i < currentStep) cls = 'completed';
+                            else if (i === currentStep) cls = 'active';
+                            return `<div class="timeline-step ${cls}">${statusConfig[step].icon}<br>${statusConfig[step].label}</div>`;
+                        }).join('') + `</div>`;
+                }
+
+                return `
+                <div class="order-card animate-fade-in delay-${(index % 4) + 1}">
+                    <div class="order-header">
+                        <div>
+                            <div style="display:flex;gap:12px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
+                                <span class="order-id">${order.id}</span>
+                                <span class="badge ${status.color} order-status">${status.icon} ${status.label}</span>
+                            </div>
+                            <div class="order-meta">
+                                📅 ${UI.formatDate(order.created_at)} | 🏪 ${store ? store.name : 'متجر'} | 💳 ${paymentLabels[order.payment_method] || order.payment_method}
+                            </div>
+                        </div>
+                        <div class="order-total">
+                            <div class="order-total-value">${UI.formatPrice(order.total)}</div>
+                            <div class="order-total-label">${order.shipping_cost > 0 ? '+ ' + UI.formatPrice(order.shipping_cost) + ' شحن' : 'شحن مجاني'}</div>
+                        </div>
+                    </div>
+
+                    <div class="order-body">
+                        <div class="order-items">
+                            ${(order.items || []).map(item => `
+                                <div class="order-item">
+                                    <div class="order-item-img">
+                                        ${item.image ? `<img src="${item.image}" alt="${item.name}">` : '👕'}
+                                    </div>
+                                    <div class="order-item-info">
+                                        <div class="order-item-name">${item.name}</div>
+                                        <div class="order-item-qty">الكمية: ${item.quantity}</div>
+                                    </div>
+                                    <div class="order-item-price">${UI.formatPrice(item.price * item.quantity)}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        ${timelineHtml}
+                    </div>
+
+                    <div class="order-footer">
+                        <div class="order-footer-info">
+                            <span>🚚 ${shippingLabels[order.shipping_method] || order.shipping_method}</span>
+                            <span>📍 ${order.customer_address || 'غير متوفر'}</span>
+                            ${order.notes ? `<span>📝 ${order.notes}</span>` : ''}
+                        </div>
+                        <div class="order-actions">
+                            ${order.status === 'pending' ? `<button class="btn btn-danger btn-sm" onclick="cancelOrder('${order.id}')">إلغاء</button>` : ''}
+                            <button class="btn btn-ghost btn-sm" onclick="reorder('${order.id}')">🔄 إعادة الطلب</button>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        async function cancelOrder(orderId) {
+            UI.confirm('هل أنت متأكد من إلغاء هذا الطلب؟', async () => {
+                try {
+                    await OrderService.updateStatus(orderId, 'cancelled');
+                    UI.toast('تم إلغاء الطلب', 'success');
+                    loadOrders();
+                } catch (e) {
+                    UI.toast('حدث خطأ', 'error');
+                }
+            });
+        }
+
+        async function reorder(orderId) {
+            const order = allOrders.find(o => o.id === orderId);
+            if (!order || !order.items) return;
+            
+            for (const item of order.items) {
+                const product = await ProductService.getById(item.id);
+                if (product && product.stock > 0) {
+                    CartService.addItem(product, item.quantity);
+                }
+            }
+            
+            UI.toast('تم إضافة المنتجات إلى السلة', 'success');
+            Navigation.updateNavbar();
+        }
+
+        loadOrders();
+        Navigation.renderNavbar();
+    </script>
+</body>
+</html>

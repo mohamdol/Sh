@@ -1,0 +1,442 @@
+
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سلة التسوق - FashionHub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .cart-page { padding-top:120px;padding-bottom:40px }
+        .cart-header { display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;flex-wrap:wrap;gap:16px }
+        .cart-grid { display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:start }
+        .cart-item { 
+            display:flex;gap:20px;align-items:center;padding:20px;
+            background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);
+            margin-bottom:16px;transition:var(--transition);position:relative
+        }
+        .cart-item:hover { border-color:var(--border-hover);transform:translateX(-4px) }
+        body[dir="ltr"] .cart-item:hover { transform:translateX(4px) }
+        .cart-item-img { 
+            width:100px;height:100px;border-radius:var(--radius-md);flex-shrink:0;
+            background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(236,72,153,0.15));
+            display:flex;align-items:center;justify-content:center;font-size:2.5rem;overflow:hidden
+        }
+        .cart-item-img img { width:100%;height:100%;object-fit:cover }
+        .cart-item-info { flex:1;min-width:200px }
+        .cart-item-name { font-weight:700;margin-bottom:4px;font-size:1.05rem }
+        .cart-item-meta { color:var(--text-secondary);font-size:0.85rem }
+        .qty-control { 
+            display:flex;align-items:center;gap:4px;
+            background:rgba(255,255,255,0.03);border-radius:var(--radius-md);padding:4px
+        }
+        .qty-btn { 
+            width:32px;height:32px;border-radius:var(--radius-sm);border:none;
+            background:rgba(255,255,255,0.05);color:var(--text);cursor:pointer;
+            display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+            transition:var(--transition)
+        }
+        .qty-btn:hover { background:var(--primary);color:white }
+        .qty-value { min-width:36px;text-align:center;font-weight:700;font-size:1rem }
+        .cart-item-price { min-width:100px;text-align:center }
+        .cart-item-total { font-weight:700;color:var(--primary-light);font-size:1.1rem }
+        .cart-item-unit { color:var(--text-muted);font-size:0.8rem }
+        .remove-btn { 
+            width:36px;height:36px;border-radius:50%;border:none;
+            background:rgba(239,68,68,0.1);color:var(--danger);cursor:pointer;
+            display:flex;align-items:center;justify-content:center;transition:var(--transition)
+        }
+        .remove-btn:hover { background:var(--danger);color:white }
+        .summary-card { position:sticky;top:100px }
+        .summary-row { 
+            display:flex;justify-content:space-between;margin-bottom:12px;
+            padding-bottom:12px;border-bottom:1px solid var(--border)
+        }
+        .summary-row:last-of-type { border-bottom:none;margin-bottom:0;padding-bottom:0 }
+        .summary-total { 
+            display:flex;justify-content:space-between;margin-top:16px;
+            padding-top:16px;border-top:2px solid var(--border)
+        }
+        .summary-total-value { 
+            font-weight:800;font-size:1.4rem;
+            background:linear-gradient(135deg,var(--primary-light),var(--secondary));
+            -webkit-background-clip:text;background-clip:text;color:transparent
+        }
+        .option-card { 
+            display:flex;align-items:center;gap:12px;padding:14px 16px;
+            cursor:pointer;border:1px solid var(--border);border-radius:var(--radius-md);
+            background:transparent;transition:var(--transition);width:100%;text-align:inherit;
+            font-family:inherit;color:inherit;margin-bottom:10px
+        }
+        .option-card:hover { border-color:var(--primary) }
+        .option-card.selected { 
+            border-color:var(--primary);
+            background:linear-gradient(135deg,rgba(99,102,241,0.08),rgba(236,72,153,0.05))
+        }
+        .option-card .option-icon { font-size:1.5rem }
+        .option-card .option-info { flex:1 }
+        .option-card .option-name { font-weight:600 }
+        .option-card .option-desc { font-size:0.8rem;color:var(--text-muted) }
+        .option-card .option-price { font-weight:700;color:var(--primary-light) }
+        .checkout-form .form-group { margin-bottom:16px }
+        .checkout-form .form-label { font-size:0.85rem;margin-bottom:6px }
+        .checkout-form .form-input { padding:12px 16px }
+        .empty-cart { padding:80px 20px }
+        .empty-cart-icon { font-size:5rem;margin-bottom:20px;opacity:0.3 }
+        .store-group { margin-bottom:24px }
+        .store-group-header { 
+            display:flex;align-items:center;gap:8px;margin-bottom:12px;
+            padding-bottom:8px;border-bottom:1px solid var(--border)
+        }
+        .store-group-name { font-weight:700;color:var(--primary-light) }
+        @media (max-width:1024px) { .cart-grid { grid-template-columns:1fr } }
+    </style>
+</head>
+<body>
+    <div class="bg-mesh"></div>
+    <nav class="navbar" id="navbar"></nav>
+
+    <div class="page-content">
+        <section class="cart-page">
+            <div class="container">
+                <div class="cart-header">
+                    <div>
+                        <h1 style="font-size:2rem;margin-bottom:4px">🛒 سلة التسوق</h1>
+                        <p style="color:var(--text-muted);font-size:0.9rem" id="cartSubtitle">0 منتجات في سلتك</p>
+                    </div>
+                    <button class="btn btn-outline btn-sm" onclick="clearCart()" id="clearBtn" style="display:none">
+                        🗑️ إفراغ السلة
+                    </button>
+                </div>
+
+                <div class="cart-grid">
+                    <!-- Cart Items -->
+                    <div>
+                        <div id="cartItems"></div>
+                        <div id="emptyCart" class="empty-cart text-center" style="display:none">
+                            <div class="empty-cart-icon">🛒</div>
+                            <div style="font-size:1.3rem;color:var(--text-secondary);margin-bottom:8px">السلة فارغة</div>
+                            <p style="color:var(--text-muted);margin-bottom:24px">لم تقم بإضافة أي منتجات بعد</p>
+                            <a href="index.html" class="btn btn-primary">تصفح المتاجر</a>
+                        </div>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="glass-strong summary-card" style="padding:28px;border-radius:var(--radius-xl)">
+                        <h3 style="margin-bottom:20px;font-size:1.2rem">📋 ملخص الطلب</h3>
+
+                        <div style="margin-bottom:20px">
+                            <label class="form-label" style="font-size:0.85rem">طريقة الشحن</label>
+                            <div id="shippingMethods"></div>
+                        </div>
+
+                        <div style="margin-bottom:20px">
+                            <label class="form-label" style="font-size:0.85rem">طريقة الدفع</label>
+                            <div id="paymentMethods"></div>
+                        </div>
+
+                        <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:16px">
+                            <div class="summary-row">
+                                <span style="color:var(--text-secondary)">المجموع الفرعي</span>
+                                <span id="subtotal" style="font-weight:600">$0</span>
+                            </div>
+                            <div class="summary-row">
+                                <span style="color:var(--text-secondary)">الشحن</span>
+                                <span id="shippingCost" style="font-weight:600">مجاني</span>
+                            </div>
+                            <div class="summary-row" id="discountRow" style="display:none">
+                                <span style="color:var(--success)">الخصم</span>
+                                <span id="discountAmount" style="color:var(--success);font-weight:600">-$0</span>
+                            </div>
+                            <div class="summary-total">
+                                <span style="font-weight:700;font-size:1.1rem">الإجمالي</span>
+                                <span class="summary-total-value" id="grandTotal">$0</span>
+                            </div>
+                        </div>
+
+                        <div class="checkout-form" style="margin-top:24px">
+                            <div class="form-group">
+                                <label class="form-label">الاسم الكامل *</label>
+                                <input type="text" id="customerName" class="form-input" placeholder="محمد أحمد" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">رقم الهاتف *</label>
+                                <input type="tel" id="customerPhone" class="form-input" placeholder="+963 9xx xxx xxx" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">عنوان التوصيل *</label>
+                                <textarea id="customerAddress" class="form-input form-textarea" placeholder="المدينة، الحي، الشارع..." style="min-height:80px" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">ملاحظات (اختياري)</label>
+                                <textarea id="orderNotes" class="form-input form-textarea" placeholder="أي ملاحظات خاصة بالطلب..." style="min-height:60px"></textarea>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary w-full btn-lg" id="checkoutBtn" onclick="checkout()" style="margin-top:8px">
+                            ✅ إتمام الشراء
+                        </button>
+                        
+                        <div style="text-align:center;margin-top:16px">
+                            <a href="index.html" style="color:var(--text-muted);font-size:0.85rem;text-decoration:none">
+                                ← مواصلة التسوق
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/core.js"></script>
+    <script>
+        let selectedShipping = 'standard';
+        let selectedPayment = 'cod';
+        let shippingCost = 0;
+
+        function loadCart() {
+            const items = CartService.getItems();
+            const container = document.getElementById('cartItems');
+            const emptyState = document.getElementById('emptyCart');
+            const clearBtn = document.getElementById('clearBtn');
+            const subtitle = document.getElementById('cartSubtitle');
+
+            if (items.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                clearBtn.style.display = 'none';
+                subtitle.textContent = '0 منتجات في سلتك';
+                document.getElementById('checkoutBtn').disabled = true;
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            clearBtn.style.display = 'inline-flex';
+            document.getElementById('checkoutBtn').disabled = false;
+            
+            const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+            subtitle.textContent = `${totalItems} ${totalItems === 1 ? 'منتج' : totalItems === 2 ? 'منتجين' : 'منتجات'} في سلتك`;
+
+            // Group by store
+            const storeGroups = {};
+            items.forEach(item => {
+                if (!storeGroups[item.store_id]) storeGroups[item.store_id] = [];
+                storeGroups[item.store_id].push(item);
+            });
+
+            let html = '';
+            for (const [storeId, storeItems] of Object.entries(storeGroups)) {
+                const store = DB.getStoreById(storeId);
+                html += `
+                    <div class="store-group">
+                        <div class="store-group-header">
+                            <span>🏪</span>
+                            <span class="store-group-name">${store ? store.name : 'متجر'}</span>
+                            <span style="color:var(--text-muted);font-size:0.8rem">(${storeItems.length} منتج)</span>
+                        </div>
+                `;
+                
+                html += storeItems.map((item, index) => `
+                    <div class="cart-item animate-fade-in delay-${(index % 4) + 1}">
+                        <div class="cart-item-img">
+                            ${item.image ? `<img src="${item.image}" alt="${item.name}">` : '👕'}
+                        </div>
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-meta">${UI.formatPrice(item.price)} / وحدة</div>
+                        </div>
+                        <div class="qty-control">
+                            <button class="qty-btn" onclick="updateQty('${item.id}', ${item.quantity - 1})">−</button>
+                            <span class="qty-value">${item.quantity}</span>
+                            <button class="qty-btn" onclick="updateQty('${item.id}', ${item.quantity + 1})">+</button>
+                        </div>
+                        <div class="cart-item-price">
+                            <div class="cart-item-total">${UI.formatPrice(item.price * item.quantity)}</div>
+                            <div class="cart-item-unit">${item.quantity} × ${UI.formatPrice(item.price)}</div>
+                        </div>
+                        <button class="remove-btn" onclick="removeItem('${item.id}')" title="إزالة">🗑️</button>
+                    </div>
+                `).join('');
+                
+                html += '</div>';
+            }
+
+            container.innerHTML = html;
+            updateTotals();
+            loadShippingMethods();
+            loadPaymentMethods();
+        }
+
+        function updateQty(productId, qty) {
+            if (qty <= 0) {
+                removeItem(productId);
+                return;
+            }
+            const item = CartService.getItems().find(i => i.id === productId);
+            if (item && qty > item.stock) {
+                UI.toast('الكمية المطلوبة غير متوفرة', 'warning');
+                return;
+            }
+            CartService.updateQuantity(productId, qty);
+            loadCart();
+            Navigation.updateNavbar();
+        }
+
+        function removeItem(productId) {
+            UI.confirm('هل أنت متأكد من إزالة هذا المنتج من السلة؟', () => {
+                CartService.removeItem(productId);
+                loadCart();
+                Navigation.updateNavbar();
+                UI.toast('تم إزالة المنتج من السلة', 'success');
+            });
+        }
+
+        function clearCart() {
+            if (CartService.getItems().length === 0) return;
+            UI.confirm('هل أنت متأكد من إفراغ السلة بالكامل؟', () => {
+                CartService.clear();
+                loadCart();
+                Navigation.updateNavbar();
+                UI.toast('تم إفراغ السلة', 'success');
+            });
+        }
+
+        function loadShippingMethods() {
+            const methods = ShippingService.getMethods();
+            const container = document.getElementById('shippingMethods');
+            container.innerHTML = methods.map(m => `
+                <button type="button" class="option-card ${selectedShipping === m.id ? 'selected' : ''}"
+                     onclick="selectShipping('${m.id}')">
+                    <span class="option-icon">${m.icon}</span>
+                    <div class="option-info">
+                        <div class="option-name">${m.name}</div>
+                        <div class="option-desc">${m.desc}</div>
+                    </div>
+                    <div class="option-price">${m.price > 0 ? '+' + UI.formatPrice(m.price) : 'مجاني'}</div>
+                </button>
+            `).join('');
+        }
+
+        function selectShipping(methodId) {
+            selectedShipping = methodId;
+            const method = ShippingService.getMethods().find(m => m.id === methodId);
+            shippingCost = method ? method.price : 0;
+            loadShippingMethods();
+            updateTotals();
+        }
+
+        function loadPaymentMethods() {
+            const methods = PaymentService.getGateways();
+            const container = document.getElementById('paymentMethods');
+            container.innerHTML = methods.map(m => `
+                <button type="button" class="option-card ${selectedPayment === m.id ? 'selected' : ''}"
+                     onclick="selectPayment('${m.id}')">
+                    <span class="option-icon">${m.icon}</span>
+                    <div class="option-info">
+                        <div class="option-name">${m.name}</div>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function selectPayment(methodId) {
+            selectedPayment = methodId;
+            loadPaymentMethods();
+        }
+
+        function updateTotals() {
+            const subtotal = CartService.getTotal();
+            const total = subtotal + shippingCost;
+            document.getElementById('subtotal').textContent = UI.formatPrice(subtotal);
+            document.getElementById('shippingCost').textContent = shippingCost > 0 ? UI.formatPrice(shippingCost) : 'مجاني';
+            document.getElementById('grandTotal').textContent = UI.formatPrice(total);
+        }
+
+        async function checkout() {
+            const items = CartService.getItems();
+            if (items.length === 0) {
+                UI.toast('السلة فارغة', 'warning');
+                return;
+            }
+
+            const name = document.getElementById('customerName').value.trim();
+            const phone = document.getElementById('customerPhone').value.trim();
+            const address = document.getElementById('customerAddress').value.trim();
+
+            if (!name || !phone || !address) {
+                UI.toast('الرجاء ملء جميع الحقول المطلوبة', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('checkoutBtn');
+            UI.loading(btn, true);
+
+            try {
+                const total = CartService.getTotal() + shippingCost;
+                const paymentResult = await PaymentService.process(selectedPayment, total);
+                const notes = document.getElementById('orderNotes').value.trim();
+
+                const storeGroups = {};
+                items.forEach(item => {
+                    if (!storeGroups[item.store_id]) storeGroups[item.store_id] = [];
+                    storeGroups[item.store_id].push(item);
+                });
+
+                const orderIds = [];
+                for (const [storeId, storeItems] of Object.entries(storeGroups)) {
+                    const orderTotal = storeItems.reduce((sum, i) => sum + (i.price * i.quantity), 0);
+                    const order = await OrderService.create({
+                        store_id: storeId,
+                        customer_id: AuthService.getCurrentUser()?.id || 'guest_' + Date.now(),
+                        customer_name: name,
+                        customer_phone: phone,
+                        customer_address: address,
+                        total: orderTotal,
+                        shipping_cost: shippingCost,
+                        shipping_method: selectedShipping,
+                        payment_method: selectedPayment,
+                        payment_status: paymentResult.success ? 'paid' : 'pending',
+                        payment_transaction: paymentResult.transactionId,
+                        items: storeItems,
+                        notes: notes,
+                        status: 'pending'
+                    });
+                    orderIds.push(order.id);
+                    
+                    // Create notification for store owner
+                    const store = DB.getStoreById(storeId);
+                    if (store) {
+                        await NotificationService.create({
+                            user_id: store.owner_id,
+                            type: 'new_order',
+                            title: 'طلب جديد',
+                            message: `طلب جديد بقيمة ${UI.formatPrice(orderTotal)} من ${name}`,
+                            order_id: order.id
+                        });
+                    }
+                }
+
+                CartService.clear();
+                UI.toast('تم إنشاء الطلب بنجاح! سيتم توجيهك...', 'success');
+                setTimeout(() => window.location.href = 'orders.html', 1500);
+            } catch (err) {
+                UI.toast('حدث خطأ: ' + err.message, 'error');
+            } finally {
+                UI.loading(btn, false);
+            }
+        }
+
+        // Initialize
+        (async function() {
+            await AuthService.init();
+            if (!AuthService.isLoggedIn()) {
+                UI.toast('الرجاء تسجيل الدخول أولاً', 'warning');
+                setTimeout(() => window.location.href = 'login.html', 2000);
+                return;
+            }
+            loadCart();
+            Navigation.renderNavbar();
+        })();
+    </script>
+</body>
+</html>

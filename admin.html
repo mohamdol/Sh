@@ -1,0 +1,511 @@
+
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الإدارة - FashionHub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .admin-grid { display:grid;grid-template-columns:240px 1fr;gap:24px }
+        .admin-sidebar { position:sticky;top:90px;height:calc(100vh - 110px);overflow-y:auto }
+        .admin-sidebar-header { text-align:center;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border) }
+        .admin-avatar { 
+            width:60px;height:60px;border-radius:50%;
+            background:linear-gradient(135deg,var(--danger),var(--secondary));
+            display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 12px
+        }
+        .stat-card-admin { padding:20px;text-align:center }
+        .stat-card-admin .stat-value { font-size:1.8rem }
+        .table-container { overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--radius-lg);border:1px solid var(--border) }
+        .data-table { min-width:640px }
+        .data-table th,.data-table td { padding:12px 14px }
+        .data-table td { font-size:0.9rem }
+        .store-row { transition:var(--transition) }
+        .store-row:hover { background:rgba(255,255,255,0.02) }
+        .user-row { transition:var(--transition) }
+        .user-row:hover { background:rgba(255,255,255,0.02) }
+        .action-btns { display:flex;gap:6px }
+        .action-btn { 
+            width:32px;height:32px;border-radius:var(--radius-sm);border:none;
+            cursor:pointer;display:flex;align-items:center;justify-content:center;
+            font-size:0.9rem;transition:var(--transition)
+        }
+        .action-btn.view { background:rgba(99,102,241,0.1);color:var(--primary-light) }
+        .action-btn.view:hover { background:var(--primary);color:white }
+        .action-btn.delete { background:rgba(239,68,68,0.1);color:var(--danger) }
+        .action-btn.delete:hover { background:var(--danger);color:white }
+        .order-card-admin { 
+            padding:16px;background:var(--card);border:1px solid var(--border);
+            border-radius:var(--radius-md);margin-bottom:12px;transition:var(--transition)
+        }
+        .order-card-admin:hover { border-color:var(--border-hover) }
+        .chart-card { padding:24px }
+        .admin-search { 
+            display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap
+        }
+        .admin-search input { flex:1;min-width:200px }
+        .create-btn { margin-bottom:20px }
+        .modal-form .form-group { margin-bottom:16px }
+        .modal-form .form-label { font-size:0.85rem }
+        .modal-form .form-input { padding:12px 16px }
+        .tabs { display:flex;gap:4px;margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:8px }
+        .tab { 
+            padding:10px 20px;border-radius:var(--radius-md);border:none;
+            background:transparent;color:var(--text-secondary);cursor:pointer;
+            font-family:inherit;font-weight:500;transition:var(--transition);font-size:0.9rem
+        }
+        .tab:hover { color:var(--text);background:rgba(255,255,255,0.03) }
+        .tab.active { 
+            background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(236,72,153,0.1));
+            color:var(--primary-light)
+        }
+        @media (max-width:1024px) { .admin-grid { grid-template-columns:200px 1fr;gap:16px } }
+        @media (max-width:768px) { 
+            .admin-grid { grid-template-columns:1fr;gap:16px } 
+            .admin-sidebar { position:static;height:auto;max-height:300px;overflow-y:auto }
+            .data-table { min-width:100% }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-mesh"></div>
+    <nav class="navbar" id="navbar"></nav>
+
+    <div class="page-content">
+        <section style="padding-top:110px;padding-bottom:40px">
+            <div class="container">
+                <div class="admin-grid">
+                    <!-- Sidebar -->
+                    <div class="admin-sidebar glass-strong" style="padding:20px;border-radius:var(--radius-lg)">
+                        <div class="admin-sidebar-header">
+                            <div class="admin-avatar">🛡️</div>
+                            <h3 style="font-size:1.1rem">لوحة الإدارة</h3>
+                            <span style="font-size:0.8rem;color:var(--text-muted)">المشرف العام</span>
+                        </div>
+                        <a href="#stores" class="sidebar-link active" onclick="showAdminSection('stores',this)">🏪 المتاجر</a>
+                        <a href="#users" class="sidebar-link" onclick="showAdminSection('users',this)">👥 المستخدمين</a>
+                        <a href="#orders" class="sidebar-link" onclick="showAdminSection('orders',this)">📦 الطلبات</a>
+                        <a href="#analytics" class="sidebar-link" onclick="showAdminSection('analytics',this)">📊 التحليلات</a>
+                        <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border)">
+                            <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px">تسجيل الدخول كـ:</div>
+                            <div style="font-weight:600;font-size:0.9rem" id="adminName">المشرف</div>
+                        </div>
+                    </div>
+
+                    <!-- Content -->
+                    <div>
+                        <!-- Stores Section -->
+                        <div id="admin-stores-section">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+                                <h2 style="font-size:1.5rem">🏪 إدارة المتاجر</h2>
+                                <button class="btn btn-primary btn-sm" onclick="showCreateStoreModal()">➕ إنشاء متجر</button>
+                            </div>
+                            <div class="admin-search">
+                                <input type="text" id="storeSearch" class="form-input" placeholder="🔍 بحث عن متجر..." oninput="searchStores()">
+                            </div>
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>المتجر</th>
+                                            <th>المالك</th>
+                                            <th>الدولة</th>
+                                            <th>المنتجات</th>
+                                            <th>الحالة</th>
+                                            <th>الخطة</th>
+                                            <th>إجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminStoresTable"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Users Section -->
+                        <div id="admin-users-section" class="hidden">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+                                <h2 style="font-size:1.5rem">👥 إدارة المستخدمين</h2>
+                            </div>
+                            <div class="admin-search">
+                                <input type="text" id="userSearch" class="form-input" placeholder="🔍 بحث عن مستخدم..." oninput="searchUsers()">
+                            </div>
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>المستخدم</th>
+                                            <th>البريد</th>
+                                            <th>الدور</th>
+                                            <th>تاريخ التسجيل</th>
+                                            <th>إجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminUsersTable"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Orders Section -->
+                        <div id="admin-orders-section" class="hidden">
+                            <h2 style="font-size:1.5rem;margin-bottom:24px">📦 جميع الطلبات</h2>
+                            <div class="tabs">
+                                <button class="tab active" onclick="filterAdminOrders('all')">الكل</button>
+                                <button class="tab" onclick="filterAdminOrders('pending')">⏳ قيد الانتظار</button>
+                                <button class="tab" onclick="filterAdminOrders('processing')">⚙️ قيد المعالجة</button>
+                                <button class="tab" onclick="filterAdminOrders('shipped')">🚚 تم الشحن</button>
+                                <button class="tab" onclick="filterAdminOrders('delivered')">✅ تم التسليم</button>
+                            </div>
+                            <div id="adminOrdersList"></div>
+                        </div>
+
+                        <!-- Analytics Section -->
+                        <div id="admin-analytics-section" class="hidden">
+                            <h2 style="font-size:1.5rem;margin-bottom:24px">📊 إحصائيات المنصة</h2>
+                            <div class="grid grid-4" style="margin-bottom:24px">
+                                <div class="card stat-card-admin">
+                                    <div class="stat-value" id="adminTotalStores">0</div>
+                                    <div class="stat-label">متجر</div>
+                                </div>
+                                <div class="card stat-card-admin">
+                                    <div class="stat-value" id="adminTotalUsers">0</div>
+                                    <div class="stat-label">مستخدم</div>
+                                </div>
+                                <div class="card stat-card-admin">
+                                    <div class="stat-value" id="adminTotalOrders">0</div>
+                                    <div class="stat-label">طلب</div>
+                                </div>
+                                <div class="card stat-card-admin">
+                                    <div class="stat-value" id="adminTotalRevenue">$0</div>
+                                    <div class="stat-label">إجمالي المبيعات</div>
+                                </div>
+                            </div>
+                            <div class="grid grid-2">
+                                <div class="card chart-card">
+                                    <h3 style="margin-bottom:16px;font-size:1.1rem">📈 نمو المنصة</h3>
+                                    <div class="chart-placeholder">📊 سيتم إضافة الرسوم البيانية قريباُ</div>
+                                </div>
+                                <div class="card chart-card">
+                                    <h3 style="margin-bottom:16px;font-size:1.1rem">🏆 أكثر المتاجر نشاطاً</h3>
+                                    <div id="topStoresList"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/core.js"></script>
+    <script>
+        let adminOrders = [];
+        let adminOrderFilter = 'all';
+
+        async function initAdmin() {
+            await AuthService.init();
+            const user = AuthService.getCurrentUser();
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            document.getElementById('adminName').textContent = user.name || user.email;
+            
+            await loadAdminStores();
+            await loadAdminUsers();
+            await loadAdminOrders();
+            await loadAdminAnalytics();
+            Navigation.renderNavbar();
+        }
+
+        function showAdminSection(section, link) {
+            document.querySelectorAll('.admin-sidebar .sidebar-link').forEach(l => l.classList.remove('active'));
+            if (link) link.classList.add('active');
+
+            ['stores', 'users', 'orders', 'analytics'].forEach(s => {
+                document.getElementById('admin-' + s + '-section').classList.toggle('hidden', s !== section);
+            });
+        }
+
+        async function loadAdminStores() {
+            try {
+                const stores = await StoreService.getAll();
+                const users = AuthService.getAllUsers();
+                const allProducts = await ProductService.getAll();
+                const tbody = document.getElementById('adminStoresTable');
+
+                tbody.innerHTML = '';
+                for (const store of stores) {
+                    const owner = users.find(u => u.id === store.owner_id);
+                    const products = allProducts.filter(p => p.store_id === store.id);
+                    const sub = await SubscriptionService.getStoreSubscription(store.id);
+                    const plan = SubscriptionService.getPlan(sub?.plan_id || 'free');
+
+                    const row = document.createElement('tr');
+                    row.className = 'store-row';
+                    row.innerHTML = `
+                        <td>
+                            <div style="font-weight:600">${store.name}</div>
+                            <div style="font-size:0.8rem;color:var(--text-muted)">${store.id}</div>
+                        </td>
+                        <td>${owner ? (owner.name || owner.email) : 'غير معروف'}</td>
+                        <td>${store.country || '-'}</td>
+                        <td>${products.length}</td>
+                        <td><span class="badge ${store.status === 'active' ? 'badge-success' : 'badge-danger'}">${store.status === 'active' ? 'نشط' : store.status}</span></td>
+                        <td><span class="badge ${sub?.plan_id === 'premium' ? 'badge-secondary' : sub?.plan_id === 'pro' ? 'badge-primary' : 'badge-success'}">${plan.name}</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn view" onclick="viewStore('${store.id}')" title="عرض">👁️</button>
+                                <button class="action-btn delete" onclick="deleteStore('${store.id}')" title="حذف">🗑️</button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                }
+            } catch (e) {
+                console.error('Error loading stores:', e);
+            }
+        }
+
+        function searchStores() {
+            const search = document.getElementById('storeSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('.store-row');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(search) ? '' : 'none';
+            });
+        }
+
+        async function loadAdminUsers() {
+            try {
+                const users = AuthService.getAllUsers();
+                const tbody = document.getElementById('adminUsersTable');
+
+                tbody.innerHTML = users.map(user => `
+                    <tr class="user-row">
+                        <td>
+                            <div style="font-weight:600">${user.name || 'غير محدد'}</div>
+                            <div style="font-size:0.8rem;color:var(--text-muted)">ID: ${user.id.substring(0, 12)}...</div>
+                        </td>
+                        <td style="font-size:0.85rem">${user.email}</td>
+                        <td><span class="badge ${user.role === 'admin' ? 'badge-danger' : user.role === 'store_owner' ? 'badge-primary' : 'badge-info'}">${user.role === 'admin' ? 'مشرف' : user.role === 'store_owner' ? 'مالك متجر' : 'عميل'}</span></td>
+                        <td style="font-size:0.85rem">${UI.formatDate(user.created_at)}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn delete" onclick="deleteUser('${user.id}')" title="حذف">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                console.error('Error loading users:', e);
+            }
+        }
+
+        function searchUsers() {
+            const search = document.getElementById('userSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('.user-row');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(search) ? '' : 'none';
+            });
+        }
+
+        async function loadAdminOrders() {
+            try {
+                adminOrders = await OrderService.getAll();
+                renderAdminOrders();
+            } catch (e) {
+                console.error('Error loading orders:', e);
+            }
+        }
+
+        function filterAdminOrders(status) {
+            adminOrderFilter = status;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            renderAdminOrders();
+        }
+
+        function renderAdminOrders() {
+            const container = document.getElementById('adminOrdersList');
+            let orders = adminOrders;
+            
+            if (adminOrderFilter !== 'all') {
+                orders = orders.filter(o => o.status === adminOrderFilter);
+            }
+            
+            orders.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+            if (orders.length === 0) {
+                container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)">لا توجد طلبات</div>';
+                return;
+            }
+
+            const statusLabels = {
+                pending: 'قيد الانتظار', processing: 'قيد المعالجة',
+                shipped: 'تم الشحن', delivered: 'تم التسليم', cancelled: 'ملغي'
+            };
+            const statusColors = {
+                pending: 'badge-warning', processing: 'badge-info',
+                shipped: 'badge-primary', delivered: 'badge-success', cancelled: 'badge-danger'
+            };
+
+            container.innerHTML = orders.map(order => `
+                <div class="order-card-admin">
+                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+                        <div>
+                            <strong>${order.id}</strong>
+                            <span class="badge ${statusColors[order.status] || 'badge-info'}" style="margin-right:8px">${statusLabels[order.status] || order.status}</span>
+                        </div>
+                        <div style="font-weight:700;color:var(--primary-light)">${UI.formatPrice(order.total)}</div>
+                    </div>
+                    <div style="color:var(--text-muted);font-size:0.85rem">
+                        👤 ${order.customer_name || 'غير معروف'} | 🏪 ${order.store_id} | 📅 ${UI.formatDate(order.created_at)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function loadAdminAnalytics() {
+            try {
+                const stores = await StoreService.getAll();
+                const users = AuthService.getAllUsers();
+                const orders = await OrderService.getAll();
+
+                document.getElementById('adminTotalStores').textContent = stores.length;
+                document.getElementById('adminTotalUsers').textContent = users.length;
+                document.getElementById('adminTotalOrders').textContent = orders.length;
+
+                const revenue = orders.reduce((sum, o) => sum + (parseFloat(o.total) || 0), 0);
+                document.getElementById('adminTotalRevenue').textContent = UI.formatPrice(revenue);
+
+                // Top stores by orders
+                const storeOrderCounts = {};
+                orders.forEach(o => {
+                    storeOrderCounts[o.store_id] = (storeOrderCounts[o.store_id] || 0) + 1;
+                });
+                const topStores = Object.entries(storeOrderCounts)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 5);
+                
+                const topStoresContainer = document.getElementById('topStoresList');
+                if (topStores.length === 0) {
+                    topStoresContainer.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted)">لا توجد بيانات كافية</div>';
+                } else {
+                    topStoresContainer.innerHTML = topStores.map(([storeId, count], i) => {
+                        const store = stores.find(s => s.id === storeId);
+                        return `
+                        <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+                            <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem">${i + 1}</div>
+                            <div style="flex:1">
+                                <div style="font-weight:600;font-size:0.95rem">${store ? store.name : 'متجر'}</div>
+                            </div>
+                            <div style="font-weight:700;color:var(--primary-light)">${count} طلب</div>
+                        </div>
+                        `;
+                    }).join('');
+                }
+            } catch (e) {
+                console.error('Error loading analytics:', e);
+            }
+        }
+
+        function showCreateStoreModal() {
+            const users = AuthService.getAllUsers();
+            const storeOwners = users.filter(u => u.role === 'store_owner');
+            
+            UI.modal('➕ إنشاء متجر جديد', `
+                <form class="modal-form" onsubmit="createStoreAdmin(event)">
+                    <div class="form-group">
+                        <label class="form-label">اسم المتجر *</label>
+                        <input type="text" id="adminStoreName" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">المالك *</label>
+                        <select id="adminStoreOwner" class="form-input form-select" required>
+                            <option value="">اختر مالكاً...</option>
+                            ${storeOwners.map(u => `<option value="${u.id}">${u.name || u.email}</option>`).join('')}
+                            ${users.filter(u => u.role !== 'store_owner').map(u => `<option value="${u.id}">${u.name || u.email} (عميل)</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الخطة</label>
+                        <select id="adminStorePlan" class="form-input form-select">
+                            <option value="free">مجاني</option>
+                            <option value="pro">احترافي</option>
+                            <option value="premium">بريميوم</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">الدولة</label>
+                            <input type="text" id="adminStoreCountry" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">المدينة</label>
+                            <input type="text" id="adminStoreCity" class="form-input">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-full" style="margin-top:8px">إنشاء المتجر</button>
+                </form>
+            `);
+        }
+
+        async function createStoreAdmin(e) {
+            e.preventDefault();
+            const name = document.getElementById('adminStoreName').value;
+            const ownerId = document.getElementById('adminStoreOwner').value;
+            const planId = document.getElementById('adminStorePlan').value;
+            const country = document.getElementById('adminStoreCountry').value;
+            const city = document.getElementById('adminStoreCity').value;
+
+            try {
+                const store = await StoreService.create({ name, owner_id: ownerId, country, city });
+                SubscriptionService.upgrade(store.id, planId);
+                
+                UI.toast('تم إنشاء المتجر بنجاح', 'success');
+                document.querySelector('.modal-overlay')?.remove();
+                await loadAdminStores();
+                await loadAdminAnalytics();
+            } catch (err) {
+                UI.toast(err.message, 'error');
+            }
+        }
+
+        function viewStore(storeId) {
+            localStorage.setItem('selectedStore', storeId);
+            window.open('store.html', '_blank');
+        }
+
+        function deleteStore(storeId) {
+            UI.confirm('هل أنت متأكد من حذف هذا المتجر؟ سيتم حذف جميع منتجاته وطلباته أيضاً.', async () => {
+                try {
+                    await StoreService.delete(storeId);
+                    await loadAdminStores();
+                    await loadAdminAnalytics();
+                    UI.toast('تم حذف المتجر بنجاح', 'success');
+                } catch (e) {
+                    UI.toast('حدث خطأ', 'error');
+                }
+            }, 'تأكيد الحذف');
+        }
+
+        function deleteUser(userId) {
+            UI.confirm('هل أنت متأكد من حذف هذا المستخدم؟', async () => {
+                try {
+                    AuthService.deleteUser(userId);
+                    await loadAdminUsers();
+                    await loadAdminAnalytics();
+                    UI.toast('تم حذف المستخدم بنجاح', 'success');
+                } catch (e) {
+                    UI.toast('حدث خطأ', 'error');
+                }
+            }, 'تأكيد الحذف');
+        }
+
+        initAdmin();
+    </script>
+</body>
+</html>

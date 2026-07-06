@@ -1,0 +1,602 @@
+
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FashionHub - منصتك الشاملة لإنشاء وإدارة متجرك الإلكتروني للأزياء">
+    <title>FashionHub - منصة المتاجر الإلكترونية</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .hero-section { padding-top: 140px; padding-bottom: 60px; position: relative; overflow: hidden; }
+        .hero-bg-glow {
+            position: absolute;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%);
+            top: -200px; left: 50%; transform: translateX(-50%);
+            pointer-events: none;
+        }
+        .stats-section { padding: 40px 0; }
+        .stat-item { transition: var(--transition); }
+        .stat-item:hover { transform: translateY(-4px); }
+        .search-section { padding: 40px 0; }
+        .stores-section { padding-top: 20px; }
+        .store-card { cursor: pointer; }
+        .store-card .store-img { height: 180px; transition: var(--transition); }
+        .store-card:hover .store-img { transform: scale(1.05); }
+        .features-section { background: rgba(255,255,255,0.01); }
+        .feature-icon { 
+            width: 80px; height: 80px; 
+            border-radius: 50%; 
+            background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(236,72,153,0.2));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem; margin: 0 auto 20px;
+            transition: var(--transition);
+        }
+        .feature-card:hover .feature-icon { 
+            transform: scale(1.1) rotate(5deg);
+            background: linear-gradient(135deg, rgba(99,102,241,0.3), rgba(236,72,153,0.3));
+        }
+        .pricing-section .pricing-card { position: relative; transition: var(--transition); }
+        .pricing-card:hover { transform: translateY(-8px); }
+        .pricing-card.featured { 
+            transform: scale(1.05); 
+            border-color: var(--primary);
+            z-index: 1;
+        }
+        .pricing-card.featured:hover { transform: scale(1.08); }
+        .pricing-badge {
+            position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white; padding: 4px 16px; border-radius: 100px;
+            font-size: 0.8rem; font-weight: 700;
+        }
+        .how-it-works { padding: 80px 0; }
+        .step-item { text-align: center; position: relative; }
+        .step-number {
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; font-weight: 800; color: white;
+            margin: 0 auto 16px;
+        }
+        .step-connector {
+            position: absolute; top: 30px;
+            width: 100%; height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0.3;
+            z-index: -1;
+        }
+        .cta-section {
+            padding: 80px 0;
+            background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(236,72,153,0.1));
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .search-highlight { 
+            background: rgba(99,102,241,0.2); 
+            padding: 0 2px; border-radius: 2px; 
+        }
+        .store-rating { display: flex; align-items: center; gap: 4px; }
+        .store-rating .stars { color: var(--warning); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="bg-mesh"></div>
+    <div class="particles" id="particles"></div>
+
+    <nav class="navbar" id="navbar"></nav>
+
+    <div class="page-content">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-bg-glow"></div>
+            <div class="container">
+                <div class="text-center animate-fade-in">
+                    <div style="display:inline-block;margin-bottom:20px">
+                        <span class="badge badge-primary" style="font-size:0.9rem;padding:8px 20px">
+                            ✨ منصة التجارة الإلكترونية المتكاملة
+                        </span>
+                    </div>
+                    <h1 class="section-title" style="font-size:3.5rem;margin-bottom:20px;line-height:1.2">
+                        <span class="text-gradient">FashionHub</span>
+                    </h1>
+                    <p style="color:var(--text-secondary);font-size:1.2rem;max-width:600px;margin:0 auto 40px;line-height:1.7">
+                        منصتك الشاملة لإنشاء وإدارة متجرك الإلكتروني للأزياء. ابدأ رحلتك التجارية اليوم وانضم لآلاف البائعين الناجحين.
+                    </p>
+                    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:40px">
+                        <a href="login.html?role=store_owner" class="btn btn-primary btn-lg">
+                            🏪 ابدأ متجرك الآن
+                        </a>
+                        <a href="#stores" class="btn btn-outline btn-lg">
+                            🔍 استكشف المتاجر
+                        </a>
+                    </div>
+                    <div style="display:flex;gap:40px;justify-content:center;flex-wrap:wrap;color:var(--text-muted);font-size:0.9rem">
+                        <span>✅ تسجيل مجاني</span>
+                        <span>✅ بدون عمولة</span>
+                        <span>✅ دعم فني 24/7</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="stats-section">
+            <div class="container">
+                <div class="grid grid-4" style="gap:20px">
+                    <div class="glass-strong stat-item" style="padding:28px;text-align:center;border-radius:var(--radius-lg)">
+                        <div style="font-size:2.2rem;font-weight:800" id="statStores">0</div>
+                        <div style="color:var(--text-secondary);font-size:0.9rem">متجر نشط</div>
+                    </div>
+                    <div class="glass-strong stat-item" style="padding:28px;text-align:center;border-radius:var(--radius-lg)">
+                        <div style="font-size:2.2rem;font-weight:800;color:var(--secondary)" id="statProducts">0</div>
+                        <div style="color:var(--text-secondary);font-size:0.9rem">منتج متاح</div>
+                    </div>
+                    <div class="glass-strong stat-item" style="padding:28px;text-align:center;border-radius:var(--radius-lg)">
+                        <div style="font-size:2.2rem;font-weight:800;color:var(--accent)" id="statUsers">0</div>
+                        <div style="color:var(--text-secondary);font-size:0.9rem">عميل سعيد</div>
+                    </div>
+                    <div class="glass-strong stat-item" style="padding:28px;text-align:center;border-radius:var(--radius-lg)">
+                        <div style="font-size:2.2rem;font-weight:800;color:var(--success)" id="statOrders">0</div>
+                        <div style="color:var(--text-secondary);font-size:0.9rem">طلب مكتمل</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Filter -->
+        <section class="search-section">
+            <div class="container">
+                <div class="glass-strong" style="padding:24px;border-radius:var(--radius-xl)">
+                    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+                        <div style="flex:1;min-width:250px;position:relative">
+                            <input type="text" id="searchInput" class="form-input" 
+                                   placeholder="🔍 ابحث عن متجر..." oninput="filterStores()"
+                                   style="padding-right:48px">
+                            <span style="position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--text-muted)">🔍</span>
+                        </div>
+                        <div style="min-width:180px">
+                            <select id="countryFilter" class="form-input form-select" onchange="filterStores()">
+                                <option value="">🌍 جميع الدول</option>
+                            </select>
+                        </div>
+                        <div style="min-width:180px">
+                            <select id="categoryFilter" class="form-input form-select" onchange="filterStores()">
+                                <option value="">📂 جميع الفئات</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-outline btn-sm" onclick="clearFilters()" id="clearFiltersBtn" style="display:none">
+                            ❌ مسح
+                        </button>
+                    </div>
+                    <div id="searchResults" style="margin-top:12px;font-size:0.9rem;color:var(--text-muted);display:none"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stores Grid -->
+        <section id="stores" class="stores-section section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">🏪 المتاجر المميزة</h2>
+                    <p class="section-subtitle">اكتشف أحدث المتاجر والمنتجات في منصتنا</p>
+                </div>
+                <div id="storesGrid" class="grid grid-auto"></div>
+                <div id="storesSkeleton" class="grid grid-auto" style="display:none">
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+                </div>
+                <div id="emptyState" class="empty-state hidden">
+                    <div class="empty-state-icon">🏪</div>
+                    <div class="empty-state-title">لا توجد متاجر</div>
+                    <p>لم يتم العثور على متاجر مطابقة لبحثك</p>
+                    <button class="btn btn-outline mt-2" onclick="clearFilters()">مسح التصفية</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section class="how-it-works">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">🚀 كيف تعمل المنصة</h2>
+                    <p class="section-subtitle">أربع خطوات بسيطة لبدء رحلتك التجارية</p>
+                </div>
+                <div class="grid grid-4" style="position:relative">
+                    <div class="step-item animate-on-scroll">
+                        <div class="step-number">1</div>
+                        <h3 style="margin-bottom:8px">أنشئ حسابك</h3>
+                        <p style="color:var(--text-secondary);font-size:0.9rem">سجّل دخولك في دقائق واختر نوع حسابك</p>
+                    </div>
+                    <div class="step-item animate-on-scroll">
+                        <div class="step-number">2</div>
+                        <h3 style="margin-bottom:8px">أنشئ متجرك</h3>
+                        <p style="color:var(--text-secondary);font-size:0.9rem">خصّص متجرك باسم ووصف فريد</p>
+                    </div>
+                    <div class="step-item animate-on-scroll">
+                        <div class="step-number">3</div>
+                        <h3 style="margin-bottom:8px">أضف منتجاتك</h3>
+                        <p style="color:var(--text-secondary);font-size:0.9rem">أضف منتجاتك بخطوات بسيطة وسريعة</p>
+                    </div>
+                    <div class="step-item animate-on-scroll">
+                        <div class="step-number">4</div>
+                        <h3 style="margin-bottom:8px">ابدأ البيع</h3>
+                        <p style="color:var(--text-secondary);font-size:0.9rem">استلم طلباتك ووسّع أعمالك</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features-section section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">✨ لماذا FashionHub؟</h2>
+                    <p class="section-subtitle">مميزات تجعلنا الخيار الأمثل لأعمالك</p>
+                </div>
+                <div class="grid grid-3">
+                    <div class="card feature-card animate-on-scroll" style="text-align:center">
+                        <div class="feature-icon">⚡</div>
+                        <h3 style="margin-bottom:12px">سريع وسهل</h3>
+                        <p style="color:var(--text-secondary)">أنشئ متجرك في دقائق بدون خبرة تقنية</p>
+                    </div>
+                    <div class="card feature-card animate-on-scroll" style="text-align:center">
+                        <div class="feature-icon">🔒</div>
+                        <h3 style="margin-bottom:12px">آمن وموثوق</h3>
+                        <p style="color:var(--text-secondary)">حماية كاملة لبياناتك وعملائك</p>
+                    </div>
+                    <div class="card feature-card animate-on-scroll" style="text-align:center">
+                        <div class="feature-icon">📊</div>
+                        <h3 style="margin-bottom:12px">تحليلات ذكية</h3>
+                        <p style="color:var(--text-secondary)">تتبع مبيعاتك ونمو متجرك بسهولة</p>
+                    </div>
+                    <div class="card feature-card animate-on-scroll" style="text-align:center">
+                        <div class="feature-icon">🌍</div>
+                        <h3 style="margin-bottom:12px">عالمي</h3>
+                        <p style="color:var(--text-secondary)">دعم متعدد اللغات والعملات</p>
+                    </div>
+                    <div class="card feature-card animate-on-scroll" style="text-align:center">
+                        <div class="feature-icon">💳</div>
+                        <h3 style="margin-bottom:12px">مدفوعات مرنة</h3>
+                        <p style="color:var(--text-secondary)">عدة خيارات دفع تناسب جميع العملاء</p>
+                    </div>
+                    <div class="card feature-card animate-on-scroll" style="text-align:center">
+                        <div class="feature-icon">🚀</div>
+                        <h3 style="margin-bottom:12px">قابل للتطوير</h3>
+                        <p style="color:var(--text-secondary)">نمو متجرك مع خطط مرنة</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section class="pricing-section section">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">💰 خطط الأسعار</h2>
+                    <p class="section-subtitle">اختر الخطة المناسبة لاحتياجات متجرك</p>
+                </div>
+                <div class="grid grid-3" style="align-items:start">
+                    <div class="card pricing-card" style="text-align:center">
+                        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--text-muted);border-radius:var(--radius-lg) var(--radius-lg) 0 0"></div>
+                        <h3 style="margin-bottom:8px;margin-top:8px">مجاني</h3>
+                        <div style="font-size:2.5rem;font-weight:800;margin:16px 0">$0</div>
+                        <p style="color:var(--text-secondary);margin-bottom:24px">شهرياً</p>
+                        <ul style="list-style:none;text-align:right;padding:0;margin-bottom:24px">
+                            <li style="padding:8px 0;border-bottom:1px solid var(--border)">✅ 10 منتجات</li>
+                            <li style="padding:8px 0;border-bottom:1px solid var(--border)">✅ 50 طلب/شهر</li>
+                            <li style="padding:8px 0;border-bottom:1px solid var(--border)">✅ دعم أساسي</li>
+                            <li style="padding:8px 0;color:var(--text-muted)">❌ تقارير</li>
+                            <li style="padding:8px 0;color:var(--text-muted)">❌ API</li>
+                        </ul>
+                        <a href="login.html?role=store_owner" class="btn btn-outline w-full">ابدأ مجاناً</a>
+                    </div>
+                    <div class="card pricing-card featured" style="text-align:center">
+                        <div class="pricing-badge">الأكثر شيوعاً</div>
+                        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:var(--radius-lg) var(--radius-lg) 0 0"></div>
+                        <h3 style="margin-bottom:8px;margin-top:8px">احترافي</h3>
+                        <div style="font-size:2.5rem;font-weight:800;margin:16px 0">$29</div>
+                        <p style="color:var(--text-secondary);margin-bottom:24px">شهرياً</p>
+                        <ul style="list-style:none;text-align:right;padding:0;margin-bottom:24px">
+                            <li style="padding:8px 0;border-bottom:1px solid var(--border)">✅ 100 منتج</li>
+                            <li style="padding:8px 0;border-bottom:1px solid var(--border)">✅ 500 طلب/شهر</li>
+                            <li style="padding:8px 0;border-bottom:1px solid var(--border)">✅ دعم أولوية</li>
+                            <li style="padding:8px 0;border-bottom:1px solid var(--border)">✅ تقارير أساسية</li>
+                            <li style="padding:8px 0;color:var(--text-muted)">❌ API</li>
+                        </ul>
+                        <a href="login.html?role=store_owner" class="btn btn-primary w-full">اشترك الآن</a>
+                    </div>
+                    <div class="card pricing-card" style="text-align:center">
+                        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--secondary),var(--warning));border-radius:var(--radius-lg) var(--radius-lg) 0 0"></div>
+                        <h3 style="margin-bottom:8px;margin-top:8px">بريميوم</h3>
+                        <div style="font-size:2.5rem;font-weight:800;margin:16px 0">$99</div>
+                        <p style="color:var(--text-secondary);margin-bottom:24px">شهرياً</p>
+                        <ul style="list-style:none;text-align:right;padding:0;margin-bottom:24px">
+                            <li style="padding:8px 0;border-bottom:1px solid var(--border)">✅ منتجات غير محدودة</li>
+                            <li style="padding:8px 0;border-bottom:1px solid var(--border)">✅ طلبات غير محدودة</li>
+                            <li style="padding:8px 0;border-bottom:1px solid var(--border)">✅ دعم 24/7</li>
+                            <li style="padding:8px 0;border-bottom:1px solid var(--border)">✅ تقارير متقدمة</li>
+                            <li style="padding:8px 0;border-bottom:1px solid var(--border)">✅ API access</li>
+                        </ul>
+                        <a href="login.html?role=store_owner" class="btn btn-secondary w-full">اشترك الآن</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta-section">
+            <div class="container text-center">
+                <h2 class="section-title" style="margin-bottom:16px">جاهز لبدء رحلتك التجارية؟</h2>
+                <p style="color:var(--text-secondary);font-size:1.1rem;max-width:500px;margin:0 auto 32px">
+                    انضم لآلاف البائعين الناجحين وابدأ بيع منتجاتك اليوم
+                </p>
+                <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+                    <a href="login.html?role=store_owner" class="btn btn-primary btn-lg">
+                        🏪 أنشئ متجرك المجاني
+                    </a>
+                    <a href="login.html" class="btn btn-outline btn-lg">
+                        🛒 تسوق الآن
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="index.html" class="logo-text" style="font-size:1.5rem;margin-bottom:12px;display:block">Fashion<span>Hub</span></a>
+                    <p style="color:var(--text-secondary);font-size:0.9rem;line-height:1.7">
+                        منصتك الشاملة لإنشاء وإدارة متجرك الإلكتروني. نساعدك في تحقيق أحلامك التجارية.
+                    </p>
+                </div>
+                <div>
+                    <div class="footer-title">روابط سريعة</div>
+                    <a href="index.html" class="footer-link">الرئيسية</a>
+                    <a href="login.html?role=store_owner" class="footer-link">أنشئ متجرك</a>
+                    <a href="login.html" class="footer-link">تسجيل الدخول</a>
+                </div>
+                <div>
+                    <div class="footer-title">الدعم</div>
+                    <a href="#" class="footer-link">مركز المساعدة</a>
+                    <a href="#" class="footer-link">الأسئلة الشائعة</a>
+                    <a href="#" class="footer-link">تواصل معنا</a>
+                </div>
+                <div>
+                    <div class="footer-title">قانوني</div>
+                    <a href="#" class="footer-link">الشروط والأحكام</a>
+                    <a href="#" class="footer-link">سياسة الخصوصية</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div>© 2026 FashionHub. جميع الحقوق محفوظة.</div>
+                <div style="display:flex;gap:16px">
+                    <span style="cursor:pointer">📱</span>
+                    <span style="cursor:pointer">💬</span>
+                    <span style="cursor:pointer">📧</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/core.js"></script>
+    <script>
+        // Initialize particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 25; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.top = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+            particle.style.width = (2 + Math.random() * 4) + 'px';
+            particle.style.height = particle.style.width;
+            particlesContainer.appendChild(particle);
+        }
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        async function loadStats() {
+            try {
+                const stores = await StoreService.getAll();
+                const products = await ProductService.getAll();
+                const users = AuthService.getAllUsers();
+                const orders = await OrderService.getAll();
+
+                animateValue('statStores', 0, stores.length, 1000);
+                animateValue('statProducts', 0, products.length, 1200);
+                animateValue('statUsers', 0, users.length, 1400);
+                animateValue('statOrders', 0, orders.filter(o => o.status === 'delivered').length, 1600);
+            } catch (e) {
+                console.error('Error loading stats:', e);
+            }
+        }
+
+        function animateValue(id, start, end, duration) {
+            const obj = document.getElementById(id);
+            if (!obj) return;
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.textContent = Math.floor(progress * (end - start) + start);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        async function loadStores() {
+            const skeleton = document.getElementById('storesSkeleton');
+            const grid = document.getElementById('storesGrid');
+            
+            skeleton.style.display = 'grid';
+            grid.innerHTML = '';
+            
+            try {
+                const stores = await StoreService.getAll();
+                skeleton.style.display = 'none';
+                
+                if (stores.length === 0) {
+                    document.getElementById('emptyState').classList.remove('hidden');
+                    return;
+                }
+                
+                renderStores(stores);
+                populateFilters(stores);
+            } catch (e) {
+                skeleton.style.display = 'none';
+                console.error('Error loading stores:', e);
+                UI.toast('حدث خطأ في تحميل المتاجر', 'error');
+            }
+        }
+
+        function renderStores(stores) {
+            const container = document.getElementById('storesGrid');
+            const emptyState = document.getElementById('emptyState');
+            const searchResults = document.getElementById('searchResults');
+
+            if (stores.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                searchResults.style.display = 'none';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            searchResults.style.display = 'block';
+            searchResults.textContent = `تم العثور على ${stores.length} متجر`;
+            
+            container.innerHTML = stores.map((store, index) => {
+                const rating = store.average_rating || 0;
+                const stars = '⭐'.repeat(Math.floor(rating)) + (rating % 1 >= 0.5 ? '½' : '');
+                
+                return `
+                <div class="card store-card animate-fade-in delay-${(index % 5) + 1}" 
+                     onclick="visitStore('${store.id}')" style="overflow:hidden;cursor:pointer">
+                    <div class="img-placeholder store-img" style="height:180px;margin-bottom:16px">
+                        ${store.logo_url ? `<img src="${store.logo_url}" alt="${store.name}">` : '🏪'}
+                    </div>
+                    <h3 style="margin-bottom:8px;font-size:1.1rem">${store.name}</h3>
+                    <p style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:8px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">
+                        ${store.description || 'متجر أزياء مميز'}
+                    </p>
+                    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+                        ${store.category ? `<span class="badge badge-info">${store.category}</span>` : ''}
+                        <span class="badge ${store.status === 'active' ? 'badge-success' : 'badge-warning'}">
+                            ${store.status === 'active' ? 'نشط' : store.status}
+                        </span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                        <div class="store-rating">
+                            <span class="stars">${stars || '☆'}</span>
+                            <span style="font-weight:600;font-size:0.9rem">${rating}</span>
+                            <span style="color:var(--text-muted);font-size:0.8rem">(${store.total_ratings || 0})</span>
+                        </div>
+                        <span style="color:var(--text-muted);font-size:0.85rem">
+                            📍 ${store.city || 'غير محدد'}
+                        </span>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function populateFilters(stores) {
+            const countries = [...new Set(stores.map(s => s.country).filter(Boolean))].sort();
+            const categories = [...new Set(stores.map(s => s.category).filter(Boolean))].sort();
+
+            const countrySelect = document.getElementById('countryFilter');
+            const categorySelect = document.getElementById('categoryFilter');
+
+            const currentCountry = countrySelect.value;
+            const currentCategory = categorySelect.value;
+
+            countrySelect.innerHTML = '<option value="">🌍 جميع الدول</option>';
+            categorySelect.innerHTML = '<option value="">📂 جميع الفئات</option>';
+
+            countries.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                if (c === currentCountry) opt.selected = true;
+                countrySelect.appendChild(opt);
+            });
+
+            categories.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                if (c === currentCategory) opt.selected = true;
+                categorySelect.appendChild(opt);
+            });
+        }
+
+        let filterTimeout;
+        function filterStores() {
+            clearTimeout(filterTimeout);
+            filterTimeout = setTimeout(async () => {
+                const search = document.getElementById('searchInput').value.toLowerCase().trim();
+                const country = document.getElementById('countryFilter').value;
+                const category = document.getElementById('categoryFilter').value;
+                const clearBtn = document.getElementById('clearFiltersBtn');
+
+                clearBtn.style.display = (search || country || category) ? 'inline-flex' : 'none';
+
+                try {
+                    const stores = await StoreService.getAll();
+                    const filtered = stores.filter(s => {
+                        const matchSearch = !search || 
+                            s.name.toLowerCase().includes(search) || 
+                            (s.description && s.description.toLowerCase().includes(search)) ||
+                            (s.city && s.city.toLowerCase().includes(search));
+                        const matchCountry = !country || s.country === country;
+                        const matchCategory = !category || s.category === category;
+                        return matchSearch && matchCountry && matchCategory;
+                    });
+                    renderStores(filtered);
+                } catch (e) {
+                    console.error('Filter error:', e);
+                }
+            }, 300);
+        }
+
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('countryFilter').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('clearFiltersBtn').style.display = 'none';
+            filterStores();
+        }
+
+        function visitStore(storeId) {
+            localStorage.setItem('selectedStore', storeId);
+            window.location.href = 'store.html';
+        }
+
+        // Initialize
+        (async function() {
+            await AuthService.init();
+            loadStats();
+            loadStores();
+            Navigation.renderNavbar();
+            UI.observeAnimations();
+        })();
+    </script>
+</body>
+</html>
